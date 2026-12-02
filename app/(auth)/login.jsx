@@ -13,10 +13,13 @@ import {useUser} from '../../hooks/useUser'
 const Login = () => {
     const[email,setEmail] = useState('')
     const[password,setPassword] = useState('')
-    const { user } = useUser
-    const handleSubmit = () =>{
-        console.log('current user:', user)
-        console.log('register form submitted',email,password)
+    const { login } = useUser
+    const handleSubmit = async () =>{
+        try{
+          await login(email,password)
+          console.log('current user is:',user)
+        }catch(error){
+        }
     }
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
