@@ -8,11 +8,14 @@ import ThemedTextInput from '../../components/ThemedTextInput'
 import ThemedText from '../../components/ThemedText'
 import Spacer from '../../components/Spacer'
 import {useState} from 'react'
+import {useUser} from '../../hooks/useUser'
 
 const Login = () => {
     const[email,setEmail] = useState('')
     const[password,setPassword] = useState('')
+    const { user } = useUser
     const handleSubmit = () =>{
+        console.log('current user:', user)
         console.log('register form submitted',email,password)
     }
   return (
