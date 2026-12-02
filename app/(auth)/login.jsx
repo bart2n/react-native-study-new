@@ -13,8 +13,10 @@ import {useUser} from '../../hooks/useUser'
 const Login = () => {
     const[email,setEmail] = useState('')
     const[password,setPassword] = useState('')
+    const[error,setError] = useState(null)
     const { login } = useUser
     const handleSubmit = async () =>{
+      setError(null)
         try{
           await login(email,password)
           console.log('current user is:',user)
