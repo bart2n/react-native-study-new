@@ -1,4 +1,4 @@
-import { StyleSheet, Pressable, Text,Keyboard, TouchableWithoutFeedback } from 'react-native'
+import { StyleSheet, Text,Keyboard, TouchableWithoutFeedback } from 'react-native'
 import { Link } from 'expo-router'
 import {Colors} from  '../../constants/Colors'
 
@@ -7,6 +7,7 @@ import ThemedButton from '../../components/ThemedButton'
 import ThemedTextInput from '../../components/ThemedTextInput'
 import ThemedText from '../../components/ThemedText'
 import Spacer from '../../components/Spacer'
+import ThemedLoader from '../../components/ThemedLoader'
 import {useState} from 'react'
 import {useUser} from '../../hooks/useUser'
 
@@ -14,16 +15,23 @@ const Login = () => {
     const[email,setEmail] = useState('')
     const[password,setPassword] = useState('')
     const[error,setError] = useState()
-    const { user,login } = useUser()
+    const[loading,setLoading] = useState(false)
+    const { login } = useUser()
     const handleSubmit = async () =>{
+      if (loading) return
       setError(null)
+      setLoading(true)
       try{
           await login(email,password)
-          
+
       }catch(error){
           setError(error.message)
+      }finally{
+          setLoading(false)
       }
     }
+  if (loading) return <ThemedLoader />
+
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
     <ThemedView style={styles.container}>
@@ -46,7 +54,7 @@ const Login = () => {
         value={password}
         secureTextEntry
         />
-        <ThemedButton onPress={handleSubmit}>
+        <ThemedButton onPress={handleSubmit} disabled={loading}>
             <Text style={{ color: '#f2f2f2' }}>Login</Text>
         </ThemedButton>
 
@@ -59,7 +67,6 @@ const Login = () => {
             Register instead
           </ThemedText>
         </Link>
-
     </ThemedView>
     </TouchableWithoutFeedback>
   )
