@@ -22,8 +22,8 @@ export function BooksProvider({ children}){
                     Query.equal('userId', user.$id)
                 ]
             )
-            setBooks(response.document)
-            console.log(response.document)
+            setBooks(response.documents)
+            console.log(response.documents)
         }catch(error){
             console.error(error.message)
         }
