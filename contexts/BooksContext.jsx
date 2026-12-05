@@ -1,5 +1,5 @@
 import { createContext, useState, useEffect} from 'react'
-import { databases } from '../lib/appwrite'
+import { databases, client} from '../lib/appwrite'
 import { useUser } from "../hooks/useUser"
 import { ID, Permission, Role, Query } from "react-native-appwrite"
 
@@ -37,7 +37,7 @@ export function BooksProvider({ children}){
     }
     async function createBook(data){
         try{
-            const newBook =  await databases.createDocument(
+            await databases.createDocument(
                 DATABASE_ID,
                 COLLECTION_ID,
                 ID.unique(),
@@ -48,6 +48,7 @@ export function BooksProvider({ children}){
                     Permission.delete(Role.user(user.$id)),
                 ]
             )
+            await fetchBooks()
         }catch(error){
             console.error(error.message)
         }
@@ -60,10 +61,22 @@ export function BooksProvider({ children}){
         }
     }
     useEffect(()=>{
+        let unsubscribe
+        const channel= `databases.${DATABASE_ID}.collections.${COLLECTION_ID}.documents`
         if (user){
             fetchBooks()
+            unsubscribe = client.subscribe(channel, (response)=>{
+                const { events} = response
+
+                if(events.some((event) => event.includes('create'))){
+                    fetchBooks()
+                }
+            })
         }else{
             setBooks([])
+        }
+        return () => {
+            if(unsubscribe) unsubscribe()
         }
     },[user])
     return(
